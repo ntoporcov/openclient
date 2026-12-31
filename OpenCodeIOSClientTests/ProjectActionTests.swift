@@ -310,9 +310,10 @@ final class ProjectActionTests: XCTestCase {
         }
         XCTAssertEqual(model.recentProjectSessions.map(\.session.id), [ordinary.id])
         XCTAssertEqual(model.projectFacade.listSnapshot.searchResults.map(\.session.id), [ordinary.id])
-        XCTAssertEqual(model.activityFacade.snapshot.recentRows.map(\.recent.session.id), [ordinary.id])
+        // Activity lists every root session, including hidden project actions.
+        XCTAssertEqual(Set(model.activityFacade.snapshot.recentRows.map(\.recent.session.id)), [session.id, ordinary.id])
 
-        let restored = expectation(description: "Activity reprojects the retained session on journal recovery")
+        let restored = expectation(description: "Activity keeps the retained session on journal recovery")
         let observation = model.activityFacade.$snapshot
             .filter { $0.recentRows.contains { $0.recent.session.id == session.id } }
             .prefix(1)
@@ -339,7 +340,8 @@ final class ProjectActionTests: XCTestCase {
         model.projectSessionSearchQuery = "action"
         XCTAssertTrue(model.recentProjectSessions.isEmpty)
         XCTAssertTrue(model.projectSessionSearchResults.isEmpty)
-        XCTAssertTrue(model.activityFacade.snapshot.isEmpty)
+        // Activity lists every root session, including hidden project actions.
+        XCTAssertEqual(model.activityFacade.snapshot.recentRows.map(\.recent.session.id), [session.id])
 
         let visible = expectation(description: "Canonical form hydration makes a hidden run actionable")
         let observation = model.activityFacade.$snapshot

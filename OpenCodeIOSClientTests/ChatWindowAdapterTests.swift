@@ -285,6 +285,8 @@ final class ChatWindowAdapterTests: XCTestCase {
                             XCTAssertEqual(model.modelConfigurationStore.selectedModelReference(for: target.id), selected)
                             submissionCount += 1
                             if path.hasSuffix("/compact"), isPreview { return (204, "") }
+                            // Release v2 commands are callbacks without an admission receipt.
+                            if path.hasSuffix("/command"), !isPreview { return (204, "") }
                             let body = try JSONSerialization.jsonObject(with: Self.body(request)) as? [String: Any]
                             let id = try XCTUnwrap(body?["id"] as? String)
                             let type = path.hasSuffix("/compact") ? "compaction" : "user"
@@ -317,13 +319,8 @@ final class ChatWindowAdapterTests: XCTestCase {
                     await fulfillment(of: [prematureSubmission], timeout: 0.1)
                     gate.continuation.yield(())
                     let accepted = await send.value
-                    if action == "command" && !isPreview {
-                        XCTAssertFalse(accepted, "Release v2 command admission must fail closed")
-                        XCTAssertEqual(submissionCount, 0, "Unsupported release v2 commands must not reach transport")
-                    } else {
-                        XCTAssertTrue(accepted, "\(action), preview=\(isPreview), root=\(usesRootFacade)")
-                        XCTAssertEqual(submissionCount, 1)
-                    }
+                    XCTAssertTrue(accepted, "\(action), preview=\(isPreview), root=\(usesRootFacade)")
+                    XCTAssertEqual(submissionCount, 1)
                     XCTAssertNil(b.v2ConfigurationTasks[target.id])
                 }
             }

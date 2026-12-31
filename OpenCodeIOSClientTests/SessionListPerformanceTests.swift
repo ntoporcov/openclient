@@ -54,7 +54,7 @@ final class SessionListPerformanceTests: XCTestCase {
         XCTAssertEqual(row(in: fixture.facade.makeSnapshot(), id: id)?.preview, updated)
         XCTAssertEqual(row(in: fixture.facade.makeSnapshot(), id: id)?.preview, updated)
 
-        fixture.model.appCustomizationStore.setSessionCardStyle(.simple)
+        fixture.model.appearanceStore.setSessionCardStyle(.simple)
         fixture.owner.selectedSession = fixture.sessions[0]
         XCTAssertEqual(row(in: fixture.facade.makeSnapshot(), id: id)?.preview, updated)
         let index = try XCTUnwrap(fixture.owner.syncState.messagesBySessionID[id]?.firstIndex { $0.id == assistantID })
@@ -135,7 +135,7 @@ final class SessionListPerformanceTests: XCTestCase {
         let validMessages = fixture.owner.syncState.messageEnvelopes(forSessionID: id).filter { $0.info.sessionID == id }
         snapshot = fixture.facade.makeSnapshot()
         XCTAssertEqual(row(in: snapshot, id: id)?.preview, fixture.model.buildSessionPreview(from: validMessages))
-        fixture.model.appCustomizationStore.setSessionCardStyle(.simple)
+        fixture.model.appearanceStore.setSessionCardStyle(.simple)
         snapshot = fixture.facade.makeSnapshot()
         XCTAssertEqual(row(in: snapshot, id: id)?.preview, fixture.model.buildSessionPreview(from: validMessages))
         XCTAssertNil(row(in: snapshot, id: id)?.latestAssistantText)
@@ -143,7 +143,7 @@ final class SessionListPerformanceTests: XCTestCase {
 
         fixture.owner.syncState.messagesBySessionID[id]?.removeAll { $0.sessionID == id }
         XCTAssertNil(row(in: fixture.facade.makeSnapshot(), id: id)?.preview)
-        fixture.model.appCustomizationStore.setSessionCardStyle(.activity)
+        fixture.model.appearanceStore.setSessionCardStyle(.activity)
         let empty = row(in: fixture.facade.makeSnapshot(), id: id)
         XCTAssertNil(empty?.latestUserText)
         XCTAssertNil(empty?.latestAssistantText)
@@ -154,7 +154,7 @@ final class SessionListPerformanceTests: XCTestCase {
         let fixture = try makeFixture()
         let id = fixture.sessions[0].id
         let stored = fixture.model.sessionPreviews[id]
-        fixture.model.appCustomizationStore.setSessionCardStyle(.simple)
+        fixture.model.appearanceStore.setSessionCardStyle(.simple)
         XCTAssertEqual(row(in: fixture.facade.makeSnapshot(), id: id)?.preview, stored)
 
         fixture.owner.selectedSession = fixture.sessions[0]
@@ -174,7 +174,7 @@ final class SessionListPerformanceTests: XCTestCase {
         fixture.owner.syncState.messagesBySessionID[id] = []
         snapshot = fixture.facade.makeSnapshot()
         XCTAssertEqual(row(in: snapshot, id: id)?.preview, stored)
-        fixture.model.appCustomizationStore.setSessionCardStyle(.activity)
+        fixture.model.appearanceStore.setSessionCardStyle(.activity)
         XCTAssertEqual(row(in: fixture.facade.makeSnapshot(), id: id)?.preview, stored)
     }
 
@@ -296,9 +296,9 @@ final class SessionListPerformanceTests: XCTestCase {
     private func makeFixture(historyCount: Int = 0, latestTextRepeats: Int = 1) throws -> Fixture {
         let model = AppViewModel(backendFactory: SessionListPerformanceBackend())
         model.localCacheRepository = try OpenCodeLocalCacheRepositoryFactory.makeInMemory()
-        let previousStyle = model.appCustomizationStore.sessionCardStyle
-        model.appCustomizationStore.setSessionCardStyle(.activity)
-        addTeardownBlock { @MainActor in model.appCustomizationStore.setSessionCardStyle(previousStyle) }
+        let previousStyle = model.appearanceStore.sessionCardStyle
+        model.appearanceStore.setSessionCardStyle(.activity)
+        addTeardownBlock { @MainActor in model.appearanceStore.setSessionCardStyle(previousStyle) }
         let sessions = (0..<4).map { session(id: "session-list-\($0)") }
         model.allSessions = sessions
         let owner = model.directoryStore

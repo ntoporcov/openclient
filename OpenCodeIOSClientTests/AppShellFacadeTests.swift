@@ -110,7 +110,7 @@ private final class HomeSelectionV2URLProtocol: URLProtocol {
         let body: String
         switch request.url?.path {
         case "/api/session/active": body = #"{"data":{}}"#
-        case "/api/session/home-session/permission", "/api/session/home-session/form": body = #"{"data":[]}"#
+        case "/api/session/home-session/permission", "/api/session/home-session/form", "/api/command", "/api/skill": body = #"{"data":[]}"#
         default:
             XCTFail("Unexpected request during home selection: \(request.url?.path ?? "")")
             client?.urlProtocol(self, didFailWithError: URLError(.unsupportedURL))
@@ -1360,7 +1360,8 @@ final class AppShellFacadeTests: XCTestCase {
 
         XCTAssertEqual(shell.detailRoute(isCompact: false), .loadingChat(sessionID: session.id))
         let changed = expectation(description: "Prepared session invalidates app shell route")
-        let observation = shell.objectWillChange.sink { changed.fulfill() }
+        // More than one store may invalidate the shell; only the first notification matters here.
+        let observation = shell.objectWillChange.prefix(1).sink { changed.fulfill() }
 
         viewModel.chatStore.beginSelectingSession(sessionID: session.id, cachedMessages: [])
 
@@ -1393,7 +1394,7 @@ final class AppShellFacadeTests: XCTestCase {
         shell.browser.clearAllBrowserSessions()
     }
 
-    func testManualBrowserIsAvailableForV2WithoutAdvertisingBridgeCapability() {
+    func testManualBrowserIsAvailableForV2WithoutAnOnlineServer() {
         let viewModel = AppViewModel()
         viewModel.connectionStore.applySuccessfulV2Connection(version: "next", healthy: true)
         let factory = OpenCodeBackendFactory(client: OpenCodeAPIClient(config: viewModel.config), eventManager: viewModel.eventManager)
@@ -1405,8 +1406,8 @@ final class AppShellFacadeTests: XCTestCase {
         XCTAssertFalse(shell.allowsProjectBrowser, "A project is required even for manual browsing")
         viewModel.currentProject = makeProject()
         XCTAssertTrue(shell.allowsProjectBrowser)
-        XCTAssertFalse(connection.capabilities.contains(.bridge))
-        XCTAssertNil(viewModel.compatibilityClient(for: .bridge))
+        XCTAssertTrue(connection.capabilities.contains(.bridge))
+        XCTAssertNotNil(viewModel.compatibilityClient(for: .bridge))
 
         viewModel.isConnected = false
         XCTAssertTrue(shell.allowsProjectBrowser, "Manual web browsing does not require an online OpenCode server")

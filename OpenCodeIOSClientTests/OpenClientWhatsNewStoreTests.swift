@@ -202,7 +202,7 @@ final class OpenClientWhatsNewStoreTests: XCTestCase {
         XCTAssertFalse(release.showsSetup)
         XCTAssertEqual(
             OpenClientReleaseNotesCatalog.releases.map(\.version),
-            ["1.0.15", "1.0.16", "1.0.17", "1.0.18", "1.0.19", "1.0.20", "1.0.21", "1.0.22", "1.0.23", "1.0.24", "1.0.25", "1.0.26", "1.0.27"]
+            ["1.0.15", "1.0.16", "1.0.17", "1.0.18", "1.0.19", "1.0.20", "1.0.21", "1.0.22", "1.0.23", "1.0.24", "1.0.25", "1.0.26", "1.0.27", "1.0.28"]
         )
         XCTAssertEqual(Set(OpenClientReleaseNotesCatalog.releases.map(\.version)).count,
                        OpenClientReleaseNotesCatalog.releases.count)
