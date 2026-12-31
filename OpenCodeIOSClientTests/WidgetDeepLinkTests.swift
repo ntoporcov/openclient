@@ -2073,7 +2073,8 @@ private final class ShareV2ReadFailureURLProtocol: URLProtocol {
         // Creation and submission use the injected core services; provider/model reads are forbidden.
         XCTAssertTrue(path.hasPrefix("/api/session/") || path == "/api/location" || path == "/api/project"
             || path == "/api/health" || path == "/api/info" || path == "/api/form"
-            || path == "/api/permission/request", "Unexpected v2 handoff read: \(path)")
+            || path == "/api/permission/request" || path == "/api/command" || path == "/api/skill",
+            "Unexpected v2 handoff read: \(path)")
         let body: String?
         switch path {
         case "/api/health":

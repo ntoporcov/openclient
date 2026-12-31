@@ -531,6 +531,8 @@ final class TalkSessionCoordinatorTests: XCTestCase {
         controller.resume(isSessionBusy: false)
         XCTAssertEqual(controller.state, .paused)
         backend.finish(.accepted(sessionID: session.id, messageID: request.messageID))
+        // Let the resumed submission finish while the model is still alive.
+        await drainMainQueue()
     }
 
     private func makeV2Model() -> AppViewModel {
@@ -561,7 +563,7 @@ final class TalkSessionCoordinatorTests: XCTestCase {
                 : (200, "{\"data\":[" + v2Session + "],\"cursor\":{}}")
         case "/api/session/active": return (200, #"{"data":{}}"#)
         case "/api/model/default": return (200, #"{"data":null}"#)
-        case "/api/agent", "/api/provider", "/api/model", "/api/command",
+        case "/api/agent", "/api/provider", "/api/model", "/api/command", "/api/skill",
              "/api/session/talk-created/permission", "/api/session/talk-created/form":
             return (200, #"{"data":[]}"#)
         default:
